@@ -5,7 +5,10 @@ class Entx < Formula
   sha256 "9890e9f26c5b25d94ce18ed908850dfb452367530bf58b3572524fb539c2c343"
   license "CC-BY-SA-4.0"
 
-  depends_on :macos
+  on_linux do
+    depends_on "bzip2"
+    depends_on "zlib"
+  end
 
   def install
     system "make", "entx", "CC=#{ENV.cc}"
@@ -14,6 +17,7 @@ class Entx < Formula
   end
 
   test do
-    assert_match "Entropy", pipe_output("#{bin}/entx", "abcdef" * 64, 0)
+    (testpath/"sample.bin").write("abcdef" * 64)
+    assert_match "Entropy", shell_output("#{bin}/entx sample.bin")
   end
 end
