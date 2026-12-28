@@ -24,7 +24,7 @@ jobs:
           core: false
           cask: false
 
-      - name: Install entx from source
+      - name: Register the checked-out formula
         run: |
           tap_dir="$(brew --repository secworks/tools)"
           mkdir -p "$tap_dir/Formula"
@@ -32,7 +32,12 @@ jobs:
             cp Formula/entx.rb "$tap_dir/Formula/"
           fi
           brew trust --formula secworks/tools/entx
-          brew install --build-from-source secworks/tools/entx
+
+      - name: Check tap syntax
+        run: brew test-bot --only-tap-syntax --tap=secworks/tools
+
+      - name: Install entx from source
+        run: brew install --build-from-source secworks/tools/entx
 
       - name: Test entx
         run: brew test secworks/tools/entx
