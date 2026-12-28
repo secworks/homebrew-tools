@@ -1,0 +1,38 @@
+name: Test entx on Linux
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  entx:
+    runs-on: ubuntu-24.04
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: Homebrew/actions/setup-homebrew@63a2d4d8d4193eab3e62b1b782ff3ab8408f5b29 # 2026.11.09.1
+        with:
+          core: false
+          cask: false
+
+      - name: Install entx from source
+        run: |
+          tap_dir="$(brew --repository secworks/tools)"
+          mkdir -p "$tap_dir/Formula"
+          if ! test Formula/entx.rb -ef "$tap_dir/Formula/entx.rb"; then
+            cp Formula/entx.rb "$tap_dir/Formula/"
+          fi
+          brew trust --formula secworks/tools/entx
+          brew install --build-from-source secworks/tools/entx
+
+      - name: Test entx
+        run: brew test secworks/tools/entx
